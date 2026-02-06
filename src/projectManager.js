@@ -4,6 +4,27 @@ class Project {
         this.name = name;
         this.todoList = [];
     }
+
+    getPosition(todoToFind) {
+        let cnt = 0;
+        for (let todo of this.todoList) {
+            if (todo.id == todoToFind.id) {
+                return cnt;
+            }
+            cnt++;
+        }
+    }
+
+    deleteToDo(todoToBeDeleted) {
+        let pos = 0;
+        this.todoList.forEach( (todo) => {
+            if (todoToBeDeleted == todo) {
+                this.todoList.splice(pos, 1);
+                return;
+            }
+            pos++;
+        })
+    }
 }
 
 class ToDo {
@@ -15,17 +36,31 @@ class ToDo {
         this.notes = notes;
         this.checkList = checkList;
         this.isChecked = false;
+
+        this.id = crypto.randomUUID();
     }
 
     // Sub-function to add a sub task to a todo object's check list
-    createSubTask = function (task) {
+    createSubTask = function (task, isDone = false) {
         const taskObj = function() {
             const taskName = task;
-            let isChecked = false;
+            let isChecked = isDone;
             return {taskName, isChecked};
         }();
-        checkList.push(taskObj);
+        this.checkList.push(taskObj);
     }
+
+    deleteSubTask = (taskToBeDeleted) => {
+        let pos = 0;
+        this.checkList.forEach( (task) => {
+            if (taskToBeDeleted == task) {
+                this.checkList.splice(pos, 1);
+                return;
+            }
+            pos++;
+        });
+    }
+
 }
 
 // contains projects

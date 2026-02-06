@@ -1,9 +1,71 @@
 import {ProjectManager, Project, ToDo} from "./projectManager.js"
+import {formatISO9075} from "date-fns";
 
 const asideProjectList = document.querySelector(".aside-projects");
 const newProjectDialog = document.querySelector("#new-project-dialog");
 const content = document.querySelector("div#content");
 const projects = content.querySelector("div#projects");
+
+/**
+ * Create New Project button and dialog
+ */
+const newProjectBtn = document.querySelector("#new-project-btn");
+newProjectBtn.addEventListener("click", () => {
+    newProjectDialog.showModal();
+})
+
+/*
+    'New Project' Submit button functionality
+*/
+document.querySelector("#new-project-dialog button").addEventListener("click", () => {
+    const inputValue = document.querySelector("#new-project-dialog input").value;
+    if (inputValue) {
+        ProjectManager.projectList.push(new Project(inputValue));
+        populateContentSectionWithProjects(content);
+        populateAsideWithProjects(asideProjectList);
+    } else {
+        newProjectDialog.close();
+        alert("No valid project name was entered! Try again!");
+    }
+
+    document.querySelector("#new-project-dialog input").value = "";
+});
+
+/**
+ * Create ToDo button and dialog
+ */
+const createNewToDoBtn = document.querySelector("#create-todo");
+const newToDoDialog = document.querySelector("#new-todo-dialog");
+createNewToDoBtn.addEventListener("click", () => {
+    const select = newToDoDialog.querySelector("select");
+    ProjectManager.projectList.forEach( (project) => {
+        const option = document.createElement("option");
+        option.value = project.name;
+        option.textContent = project.name;
+        select.append(option);
+    });
+    newToDoDialog.showModal();
+
+    const submitBtn = newToDoDialog.querySelector("button");
+    submitBtn.addEventListener("click", () => {
+        switch (select.value) {
+            case "cancel":
+                newToDoDialog.close();
+                break;
+            case select.value:
+                ProjectManager.projectList.forEach( (project) => {
+                    if (project.name == select.value) {
+                        populateTodoPage(content, project, new ToDo("New ToDo"));
+                        return;
+                    }
+                })
+                break;
+        }
+    });
+
+})
+
+
 
 
 const populateAsideWithProjects = (asideList) => {
@@ -58,7 +120,7 @@ const populateContentSectionWithTodos = (content, project) => {
         const todoLi = document.createElement("li");
         todoLi.classList.add("todoInProject");
         todoLi.innerHTML = `
-            <input type="checkbox" value="checked">
+            <input type="checkbox" value="checked"}>
             <p>${todo.title}</p>
             <p><b>Due:</b> ${todo.dueDate.toUTCString()}</p>
             <div class="options">
@@ -79,18 +141,37 @@ const populateContentSectionWithTodos = (content, project) => {
                 break;
         }
 
+        const checkBox = todoLi.querySelector("input");
+        checkBox.checked = todo.isChecked;
+        console.log(checkBox.checked + " " + todo.isChecked)
+        checkBox.addEventListener("change", (event) => {
+            event.preventDefault();
+            todo.isChecked = checkBox.checked;
+        });
+
         todosList.append(todoLi);
 
         todoLi.querySelector(".todo-edit-btn").addEventListener("click", () => {
             populateTodoPage(content, project, todo);
         });
+
+        // Delete button functionality
+        const deleteBtn = todoLi.querySelector(".delete-btn");
+        deleteBtn.addEventListener("click", () => {
+            todoLi.remove();
+            project.deleteToDo(todo);
+        });
+
     });
     const addTodoLi = document.createElement("li");
     addTodoLi.classList.add("todoInProject");
     addTodoLi.innerHTML = `
             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>plus-circle</title><path d="M17,13H13V17H11V13H7V11H11V7H13V11H17M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z" /></svg>
-            <p>Add Task</p>
+            <p>Add ToDo</p>
     `;
+    addTodoLi.addEventListener("click", () => {
+        populateTodoPage(content, project, new ToDo("New ToDo"));
+    })
     todosList.append(addTodoLi);
 
     content.append(backButton, projectH1, tasksCountP, todosList);
@@ -170,7 +251,7 @@ const populateContentSectionWithProjects = (content) => {
     `;
 
     addProjectDiv.addEventListener("click", () => {
-        newProjectDialog.show();
+        newProjectDialog.showModal();
     });
 
     projects.append(addProjectDiv);
@@ -206,39 +287,125 @@ const populateTodoPage = function(content, project, todo) {
 
             <li>
                 <label for="date">Due Date: </label>
-                <input type="datetime-local" id="date" name="date" value="${todo.dueDate.toISOString()}">
+                <input type="datetime-local" id="date" name="date" value="${formatISO9075(todo.dueDate)}">
             </li>
             <li>
                 <label for="priority">Priority: </label>
                 <select id="priority" name="priority">
                     <option value="low">Low</option>
                     <option value="med">Medium</option>
-                    <option value="high" selected>High</option>
+                    <option value="high">High</option>
                 </select>
+                <script>document.getElementById('priority').value=${todo.priority}</script>
+            </li>
+            <li>
+                <label for="isDone">ToDo has been done: </label>
+                <input type="checkbox" id="isDone" name="isDone"}>
             </li>
             <li>
                 <label for="notes">Notes: </label>
-                <textarea id="notes" name="notes"></textarea>
+                <textarea id="notes" name="notes">${todo.notes}</textarea>
             </li>
             <li>
-                <label for="checlist">[Optional] CheckList / Sub-tasks: </label>
-                
-                <div class="options">
-                    <svg class="todo-edit-btn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>pencil</title><path d="M20.71,7.04C21.1,6.65 21.1,6 20.71,5.63L18.37,3.29C18,2.9 17.35,2.9 16.96,3.29L15.12,5.12L18.87,8.87M3,17.25V21H6.75L17.81,9.93L14.06,6.18L3,17.25Z" /></svg>
-                    <svg class="delete-btn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>delete</title><path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z" /></svg>
-                </div>
+                <p>[Optional] CheckList / Sub-tasks: </p>
+                <ul class="checklist">
+                    <li>
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>plus-circle</title><path d="M17,13H13V17H11V13H7V11H11V7H13V11H17M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22A10,10 0 0,0 22,12A10,10 0 0,0 12,2Z" /></svg>
+                        <p>Add Task</p>
+                    </li>                    
+                </ul>
             </li>
         </ul>
         <button type="submit">Save</button>
         
-    `;
-    content.append(backButton, todoTitleH1, form)
+    `;   
+
+    const todoIsDoneCheckBox = form.querySelector("#isDone");
+        todoIsDoneCheckBox.checked = todo.isChecked;
+        todoIsDoneCheckBox.addEventListener("change", (event) => {
+            event.preventDefault();
+            todo.isChecked = todoIsDoneCheckBox.checked;
+        });
+
+    const checkList = form.querySelector("ul.checklist");
+    todo.checkList.forEach( (item) => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+            <input type="checkbox" value="checked">
+            <input type="text" value="${item.taskName}">
+            <svg class="delete-btn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>delete</title><path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z" /></svg>
+        `;
+        li.querySelector("input[type='checkbox']").checked = item.isChecked;
+
+        // Delete button functionality
+        const deleteBtn = li.querySelector(".delete-btn");
+        deleteBtn.addEventListener("click", () => {
+            li.remove();
+            todo.deleteSubTask(item);
+        });
+
+        checkList.appendChild(li);
+    });
+
+    const addSubTask = form.querySelector("ul.checklist li:first-of-type");
+    addSubTask.addEventListener("click", () => {
+        const li = document.createElement("li");
+        li.innerHTML = `
+            <input type="checkbox" value="checked">
+            <input type="text" value="New Sub task">
+            <svg class="delete-btn" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><title>delete</title><path d="M19,4H15.5L14.5,3H9.5L8.5,4H5V6H19M6,19A2,2 0 0,0 8,21H16A2,2 0 0,0 18,19V7H6V19Z" /></svg>
+        `;
+
+        checkList.appendChild(li);
+    });
+
+    const saveBtn = form.querySelector("button");
+    saveBtn.addEventListener("click", () => {
+        //check if todo exists
+        // if it exists, modify; if not, create a new todo
+        let todoExists = project.todoList.reduce( (accumulator, currentTodo) => currentTodo.id == todo.id || accumulator, false,);
+        if (todoExists) {
+            todo.title = form.querySelector("#title").value;
+            todo.description = form.querySelector("#desc").value;
+            todo.dueDate = new Date(form.querySelector("#date").valueAsNumber);
+            todo.priority = form.querySelector("#priority").value;
+            todo.notes = form.querySelector("#notes").value;
+            todo.checkList = []; 
+
+        } else {
+            project.todoList.push(new ToDo(
+                form.querySelector("#title").value,
+                form.querySelector("#desc").value,
+                new Date(form.querySelector("#date").valueAsNumber),
+                form.querySelector("#priority").value,
+                form.querySelector("#notes").value,
+            ));
+            project.todoList.at(-1).isChecked = form.querySelector("#isDone").checked;
+        }
+        checkList.querySelectorAll("li:nth-child(n+2)").forEach( (li) => {
+            const subTaskName = li.querySelector("input[type='text']").value;
+            const subTaskIsChecked = li.querySelector("input[type='checkbox']").checked;
+            if (todoExists) project.todoList.at(project.getPosition(todo)).createSubTask(subTaskName, subTaskIsChecked);
+            else project.todoList.at(-1).createSubTask(subTaskName, subTaskIsChecked);
+        });
+
+        populateContentSectionWithTodos(content, project);
+    });
+
+    content.append(backButton, todoTitleH1, form);
 
 };
 
 
 const loadProjectsPage = () => {
+    /**
+     * Aside section project listing
+     */
+    const asideProjectList = document.querySelector(".aside-projects");
+    populateAsideWithProjects(asideProjectList);
 
+    const content = document.querySelector("div#content");
+    populateContentSectionWithProjects(content)
 };
 
-export {populateAsideWithProjects, populateContentSectionWithProjects};
+export {populateAsideWithProjects, populateContentSectionWithProjects, loadProjectsPage};
