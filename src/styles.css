@@ -1,3 +1,231 @@
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100..900;1,100..900&display=swap');
+
+:root {
+    --aside-blue: #f4f5f7;
+    --button-blue: #3995f9;
+    --hover-blue: #dfedfc;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    font-family: "Roboto", Verdana, sans-serif;
+}
+
+html,
 body {
-    background-color: blue;
+    height: 100%;
+    color: grey; /* might be changes*/
+}
+
+body {
+    display: grid;
+    grid-template-columns: 1fr 4fr;
+    grid-template-rows: 1fr min-content;
+    height: 100vh;
+}
+
+/* HomePage or Projects Page Styling*/
+
+.aside {
+    grid-row: span 2;
+    padding: 20px;
+    background-color: var(--aside-blue);
+}
+
+ul {
+    overflow-y: auto;
+    height: 70vh;
+}
+
+li {
+    list-style-type: none;
+}
+
+.aside p,
+.aside li,
+.aside h1 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+    border-radius: 10px;
+    padding: 0px 5px;
+    /* border-bottom: 1px solid grey; */
+}
+
+.aside h1 {
+   margin-top: 2em;
+    font-size: 20px;
+}
+
+.aside li {
+    margin-top: 0.5em;
+    margin-left: 20px;
+}
+
+#create-todo {
+    position: absolute;
+    bottom: 20px;
+}
+
+dialog#new-project-dialog {
+    margin: 30vh;
+    padding: 20px;
+
+    background-color: var(--aside-blue);
+    border: 1px solid var(--button-blue);
+    border-left: 10px solid var(--button-blue);
+    
+    width: 26vh;
+    height: 20vh;
+    border-radius: 8px;
+    box-shadow: 1px 2px 3px grey;
+
+}
+
+button[type="submit"] {
+    background-color: var(--button-blue);
+    color: white;
+    font-weight: bold;
+    padding: 5px 20px;
+    border-radius: 8px;
+    margin-top: 1em;
+    margin-left: 10em;
+}
+
+footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 5px;
+    background-color: var(--aside-blue);
+}
+
+div#content {
+    padding: 20px;
+    overflow-y: auto;
+}
+
+div#projects {
+    margin: 20px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+
+#projects > div {
+    background-color: var(--aside-blue);
+    border-left: 10px solid rgb(255, 196, 0);
+    width: 26vh;
+    height: 20vh;
+    border-radius: 8px;
+    padding: 20px;
+    position: relative;
+}
+
+#projects > div > div:first-child {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+}
+
+#projects > div:hover {
+    cursor: pointer;
+    opacity: 0.8;
+}
+
+#projects div.options {
+    position: absolute;
+    right: 5px;
+    bottom: 5px;
+}
+
+#projects div.options svg:first-child {
+    fill: var(--button-blue);
+    
+}
+
+svg {
+    width: 40px;
+    cursor: pointer;
+}
+
+.aside svg {
+    fill: var(--button-blue);
+}
+
+.aside li svg,
+#projects div.options svg {
+    width: 30px;
+}
+
+
+.aside li:hover,
+.aside p:hover {
+    background-color: var(--hover-blue);
+    cursor: pointer;
+}
+
+.back-button svg {
+    fill: grey;
+    height: 20px;
+}
+.back-button {
+    background-color: var(--aside-blue);
+    border-radius: 5px;
+    height: 30px;
+    border: 0px;
+    box-shadow: 1px 1px 3px grey;
+    margin-bottom: 20px;
+}
+
+.todoInProject {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid grey;
+    padding: 10px;
+}
+
+.todoInProject:hover {
+    background-color: var(--hover-blue);
+    cursor: pointer;
+}
+
+.todoInProject:last-child {
+    border-bottom: 0px;
+}
+
+.todoInProject p:first-of-type {
+    flex: 1;
+}
+
+.todoInProject svg {
+    width: 20px;
+}
+
+
+
+div#content form ul{
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+div#content form ul li {
+    margin-bottom: 1px solid grey;
+    display: grid;
+    grid-template-columns: 1fr 4fr;
+}
+
+div#content form ul li:last-of-type {
+    margin-bottom: 0px;
+}
+
+div#content form input,
+div#content form select {
+    width: min-content;
 }
