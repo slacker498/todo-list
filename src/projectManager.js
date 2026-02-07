@@ -80,9 +80,10 @@ class ProjectManager {
 }
 
 // Initial setup
-if (ProjectManager.projectList.length == 0) {
-    ProjectManager.projectList.push(new Project("Untitled Project"));
+const projectManagerInitSetup = function() {
+    if (ProjectManager.projectList.length == 0) {
+        ProjectManager.projectList.push(new Project("Untitled Project"));
+        console.log("page has been initialized")
+    }
 }
-
-
-export {ProjectManager, Project, ToDo};
+export {ProjectManager, Project, ToDo, projectManagerInitSetup};

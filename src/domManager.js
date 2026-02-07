@@ -1,5 +1,6 @@
-import {ProjectManager, Project, ToDo} from "./projectManager.js"
+import {ProjectManager, Project, ToDo, projectManagerInitSetup} from "./projectManager.js"
 import {formatISO9075} from "date-fns";
+import { clearLocalStorage, loadData, storeData } from "./storageManager.js";
 
 const asideProjectList = document.querySelector(".aside-projects");
 const newProjectDialog = document.querySelector("#new-project-dialog");
@@ -29,6 +30,7 @@ document.querySelector("#new-project-dialog button").addEventListener("click", (
     }
 
     document.querySelector("#new-project-dialog input").value = "";
+    storeData();
 });
 
 /**
@@ -61,11 +63,33 @@ createNewToDoBtn.addEventListener("click", () => {
                 })
                 break;
         }
+        storeData();
     });
 
 })
 
+/**
+ * 'Clear projects' btn functionality
+ */
 
+const clearProjectsBtn = document.querySelector("#clear-projects");
+clearProjectsBtn.addEventListener("click", () => {
+    clearLocalStorage();
+    ProjectManager.projectList = [];
+    projectManagerInitSetup();
+    storeData();
+    populateAsideWithProjects(asideProjectList);
+
+    if (checkPageState() == "projects") populateContentSectionWithProjects(content);
+})
+
+// Check page state
+function checkPageState() {
+    const pageHeader = document.querySelector("div#content h1").textContent;
+    if (pageHeader.trim() == "My Projects") {
+        return "projects";
+    } else return "todo";
+}
 
 
 const populateAsideWithProjects = (asideList) => {
@@ -147,6 +171,8 @@ const populateContentSectionWithTodos = (content, project) => {
         checkBox.addEventListener("change", (event) => {
             event.preventDefault();
             todo.isChecked = checkBox.checked;
+
+            storeData();
         });
 
         todosList.append(todoLi);
@@ -160,6 +186,7 @@ const populateContentSectionWithTodos = (content, project) => {
         deleteBtn.addEventListener("click", () => {
             todoLi.remove();
             project.deleteToDo(todo);
+            storeData();
         });
 
     });
@@ -217,6 +244,7 @@ const populateContentSectionWithProjects = (content) => {
                     projectH2.innerHTML = "";
                     projectH2.textContent = projectInput.value;
                     project.name = projectInput.value;
+                    storeData();
                     populateAsideWithProjects(asideProjectList);
                 }
             });
@@ -225,9 +253,10 @@ const populateContentSectionWithProjects = (content) => {
                 projectH2.innerHTML = "";
                 projectH2.textContent = projectInput.value;
                 project.name = projectInput.value;
+                storeData();
                 populateAsideWithProjects(asideProjectList);
-            })
-
+            });
+            
         });
 
         // Delete button functionality
@@ -236,6 +265,7 @@ const populateContentSectionWithProjects = (content) => {
             projectDiv.remove();
             ProjectManager.deleteProject(project);
             populateAsideWithProjects(asideProjectList);
+            storeData();
         });
 
         projects.append(projectDiv);
@@ -389,6 +419,7 @@ const populateTodoPage = function(content, project, todo) {
             else project.todoList.at(-1).createSubTask(subTaskName, subTaskIsChecked);
         });
 
+        storeData();
         populateContentSectionWithTodos(content, project);
     });
 
@@ -398,6 +429,10 @@ const populateTodoPage = function(content, project, todo) {
 
 
 const loadProjectsPage = () => {
+    loadData();
+    storeData();
+    if (ProjectManager.projectList.length == 0) projectManagerInitSetup();
+
     /**
      * Aside section project listing
      */
@@ -405,7 +440,7 @@ const loadProjectsPage = () => {
     populateAsideWithProjects(asideProjectList);
 
     const content = document.querySelector("div#content");
-    populateContentSectionWithProjects(content)
+    populateContentSectionWithProjects(content);
 };
 
 export {populateAsideWithProjects, populateContentSectionWithProjects, loadProjectsPage};
