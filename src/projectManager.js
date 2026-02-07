@@ -65,6 +65,7 @@ class ToDo {
 
 // contains projects
 class ProjectManager {
+    static theme = "light"; // not to be saved since is extra
     static projectList = [];
 
     static deleteProject(projectToBeDeleted) {
